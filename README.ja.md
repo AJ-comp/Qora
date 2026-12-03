@@ -247,7 +247,7 @@ for i in 0..counts.Count-1 { counts[i] = counts[i] + 1; }
 operation Read(q: Qubit): bit { return M(q); }
 operation Main(): bit {
     use q = Qubit[1];
-    H(q[0]);
+    X(q[0]);
     return Read(q[0]);
 }
 ```
@@ -407,6 +407,10 @@ Qora は正しい論理配列の型を維持し、数値配列への暗黙の置
 [PR #430](https://github.com/amazon-braket/amazon-braket-default-simulator-python/pull/430) として修正を提出しました。
 この修正と既存の PR #425・#426・#428 を組み合わせた環境では、Qora 0.41.0 の実行検証80件すべてが成功しました。標準のシミュレータ 1.43.1 にはこれらの修正は含まれていません。
 Qora 0.43.0 の実行検証では、0.42.0 で追加されたビット配列の戻り値を含む81件中72件が成功しました。失敗した9件は 0.41.0・0.42.0 と同じです。
+既定のシミュレータには、補助 operation の戻り値に関する問題もあります。上の `Read` の例で `X(q[0]);` の代わりに `H(q[0]);` を使うと、0 と 1 が同じ確率で返るはずですが、
+既定のシミュレータ 1.43.1 と Braket 1.43.2 ではすべてのショットが 0 を返します。
+[Braket issue #423](https://github.com/amazon-braket/amazon-braket-default-simulator-python/issues/423) で報告された問題で、
+修正は [PR #425](https://github.com/amazon-braket/amazon-braket-default-simulator-python/pull/425) にあります。
 また、この組み合わせでも `Qubit[]` の helper 引数の要素を測定すると失敗する場合や、
 一部の非連続な量子ビット配置で制御ゲートが誤った結果を返す Braket の問題が残っています。
 例えば、既定のシミュレータ 1.43.1 で4量子ビットのうち `q[1]` を |1⟩ に準備し、それを制御として `q[3]` に `H → Controlled P(pi) → H` を適用すると、理論値の 1 ではなく 0 が測定されます。同じ配置で `Controlled X` が標的を反転しない現象は、Qora を介さない OpenQASM でも再現します。

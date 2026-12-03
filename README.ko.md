@@ -247,7 +247,7 @@ for i in 0..counts.Count-1 { counts[i] = counts[i] + 1; }
 operation Read(q: Qubit): bit { return M(q); }
 operation Main(): bit {
     use q = Qubit[1];
-    H(q[0]);
+    X(q[0]);
     return Read(q[0]);
 }
 ```
@@ -408,6 +408,10 @@ Qora 없이 직접 작성한 OpenQASM `array[bool, 2]`에서도 같은 문제가
 [PR #430](https://github.com/amazon-braket/amazon-braket-default-simulator-python/pull/430)으로 수정을 제출했습니다.
 이 수정과 기존 PR #425·#426·#428을 결합한 환경에서는 Qora 0.41.0의 실행 검증 80개가 모두 통과했습니다. 기본 시뮬레이터 1.43.1에는 이 수정들이 포함되어 있지 않습니다.
 Qora 0.43.0은 기본 시뮬레이터에서 0.42.0에 추가된 비트 배열 반환 사례를 포함해 81개 중 72개를 통과했습니다. 실패한 9개는 0.41.0, 0.42.0과 동일합니다.
+기본 시뮬레이터에는 하위 operation의 반환값 문제도 있습니다. 위의 `Read` 예제에서 `X(q[0]);` 대신 `H(q[0]);`을 쓰면 0과 1이 같은 확률로 나와야 하지만,
+기본 시뮬레이터 1.43.1과 Braket 1.43.2에서는 모든 샷이 0을 반환합니다.
+[Braket 이슈 #423](https://github.com/amazon-braket/amazon-braket-default-simulator-python/issues/423)에 보고된 문제이며,
+수정은 [PR #425](https://github.com/amazon-braket/amazon-braket-default-simulator-python/pull/425)에 있습니다.
 또한 결합 환경에서도 `Qubit[]` helper 매개변수의 요소를 측정하면 실패하거나,
 일부 비연속 큐비트 배치에서 제어 게이트가 잘못된 결과를 내는 Braket 문제가 남아 있습니다.
 이 사례들은 위의 80개 검증 목록에 포함되지 않습니다.

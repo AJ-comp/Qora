@@ -297,7 +297,7 @@ work and may return a `bool`, `int`, `bit`, `float`, `angle`, or an array of bit
 operation Read(q: Qubit): bit { return M(q); }
 operation Main(): bit {
     use q = Qubit[1];
-    H(q[0]);
+    X(q[0]);
     return Read(q[0]);
 }
 ```
@@ -491,6 +491,11 @@ The same nine cases fail as in 0.41.0 and 0.42.0: the existing readonly-array,
 helper-loop, and Boolean-array cases, plus a helper returning a measured bit as `int` that produces `0`
 instead of the expected `1`. The measured-`int` case also fails with the published Qora 0.40.0 compiler, which
 emits the same instructions and result metadata; it is not a new compiler regression.
+A helper that returns the measurement of a qubit in superposition is affected the same way: with
+`H(q[0]);` in place of `X(q[0]);` in the `Read` example above, the pinned simulator and Braket 1.43.2
+return 0 on every shot instead of 0 or 1 with equal probability. Both cases are the subroutine-return defect
+reported as [Braket issue #423](https://github.com/amazon-braket/amazon-braket-default-simulator-python/issues/423),
+with the fix in [PR #425](https://github.com/amazon-braket/amazon-braket-default-simulator-python/pull/425).
 Three logical-value tests encounter the already-known Boolean-array and readonly-array failures;
 they add coverage of those limitations rather than identify three new backend bugs.
 All five compile-time allocation cases pass on both the stock and combined-patch simulator.
